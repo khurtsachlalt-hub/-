@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ХАБЭА Цахим Систем</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+ 
+        :root {
+            --navy-deep: #0B2545;
+            --navy: #123C69;
+            --amber: #E8A628;
+            --amber-deep: #C2860F;
+            --paper: #F6F5F1;
+            --ink: #1A2330;
+            --muted: #5B6472;
+            --red: #B3261E;
+            --red-bg: #FBEAE9;
+            --green: #1F7A4D;
+            --green-bg: #EAF5EE;
+            --hairline: #D9DDE2;
+        }
+        body { background: var(--paper); font-family: 'Inter', system-ui, sans-serif; color: var(--ink); }
+        .font-display { font-family: 'Oswald', system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.04em; }
+        .font-mono { font-family: 'IBM Plex Mono', monospace; }
+        .btn-primary { background: var(--navy-deep); color: #fff; }
+        .btn-primary:hover { background: var(--navy); }
+        .btn-disabled { background: #C2C7CD; color: #fff; cursor: not-allowed; }
+        button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+            outline: 2px solid var(--amber); outline-offset: 1px;
+        }
+        .seal-ring { outline: 1px dashed var(--navy-deep); outline-offset: 5px; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+ 
+    <div class="bg-white max-w-md w-full rounded-xl shadow-xl overflow-hidden border relative" style="border-color: var(--hairline);">
+ 
+        <!-- ================= ЛЕТТЕРХЕД ================= -->
+        <div class="p-5 text-white relative" style="background: var(--navy-deep); border-bottom: 3px solid var(--amber);">
+            <button id="admin-toggle" onclick="toggleAdmin()" class="absolute right-4 top-4 text-[10px] font-semibold uppercase tracking-wide border rounded px-2 py-1 hover:bg-white/10 flex items-center gap-1" style="border-color: var(--amber); color: var(--amber);">
+                <span id="admin-toggle-label">Админ</span>
+                <span id="admin-badge" class="hidden items-center justify-center rounded-full text-[9px] font-bold w-4 h-4" style="background: var(--red); color: #fff;"></span>
+            </button>
+ 
+            <div class="flex items-center gap-3">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" style="color: var(--amber);">
+                    <path d="M12 2L4 5v6c0 5 3.4 9 8 11 4.6-2 8-6 8-11V5l-8-3z" stroke="currentColor" stroke-width="1.6" fill="none"/>
+                    <path d="M8.5 12.2l2.4 2.4 4.6-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div>
+                    <div class="font-display text-lg font-bold leading-none">ХАБЭА ЦАХИМ СИСТЕМ</div>
+                    <div class="text-[11px] mt-1" style="color: #B7C4D6;">Ажлын байрны аюулгүй ажиллагааны дотоод хяналт</div>
+                </div>
+            </div>
+            <div class="font-mono text-[10px] mt-3 tracking-wide" style="color: var(--amber);">МАЯГТ № ХАБЭА-01 · ӨДӨР ТУТМЫН БҮРТГЭЛ</div>
+        </div>
+ 
+        <!-- ================= ПРОГРЕСС ================= -->
+        <div id="progress-track" class="flex items-center px-6 pt-4 pb-2"></div>
+        <div id="step-indicator" class="text-center text-[11px] font-semibold uppercase tracking-wide pb-3" style="color: var(--muted);">Алхам 1 / 5 · Нэвтрэх</div>
+ 
+        <!-- ============ ЭМПЛОЙИ WIZARD ============ -->
+        <div id="employee-wizard">
+ 
+        <!-- АЛХАМ 1 -->
+        <div id="step-1" class="p-6 pt-2 space-y-4">
+            <h2 class="font-display text-sm font-semibold" style="color: var(--navy-deep);">Ажилтны мэдээлэл</h2>
+            <hr style="border-color: var(--hairline);">
+ 
+            <div>
+                <label class="block text-xs font-semibold uppercase mb-1" style="color: var(--muted);">Компани сонгох</label>
+                <select id="company" class="w-full p-2.5 rounded-lg text-sm border" style="background: var(--paper); border-color: var(--hairline);"></select>
+            </div>
+ 
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold uppercase mb-1" style="color: var(--muted);">Албан тушаал</label>
+                    <select id="position" class="w-full p-2.5 rounded-lg text-sm border" style="background: var(--paper); border-color: var(--hairline);"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase mb-1" style="color: var(--muted);">Ажилтны нэр</label>
+                    <select id="emp-name" class="w-full p-2.5 rounded-lg text-sm border" style="background: var(--paper); border-color: var(--hairline);"></select>
+                </div>
+            </div>
+ 
+            <hr style="border-color: var(--hairline);">
+ 
+            <div>
+                <label class="block text-xs font-semibold uppercase mb-1" style="color: var(--muted);">Нэвтрэх нэр</label>
+                <input id="username" type="text" placeholder="Утасны дугаар эсвэл нэр" class="w-full p-2.5 rounded-lg text-sm border" style="background: var(--paper); border-color: var(--hairline);">
+            </div>
+ 
+            <div>
+                <label class="block text-xs font-semibold uppercase mb-1" style="color: var(--muted);">Нууц үг</label>
+                <input id="password" type="password" placeholder="••••••••" class="w-full p-2.5 rounded-lg text-sm border" style="background: var(--paper); border-color: var(--hairline);">
+            </div>
+ 
+            <p class="text-[11px]" style="color: var(--muted);">Энэ бол баталгаажуулах нэвтрэлт биш — зөвхөн бүртгэлд нэрээ тодруулах зорилготой.</p>
+ 
+            <button onclick="goToStep2()" class="w-full mt-1 btn-primary font-medium rounded-lg text-sm px-5 py-3 text-center transition-all">Нэвтрэх</button>
+        </div>
+ 
+ 
+        <!-- АЛХАМ 2 -->
+        <div id="step-2" class="p-6 pt-2 space-y-4 hidden">
+            <h2 class="font-display text-sm font-semibold text-center" style="color: var(--navy-deep);">Өнөөдөр ажиллах ээлжээ сонгоно уу</h2>
+ 
+            <div class="grid grid-cols-2 gap-4">
+                <label class="border-2 rounded-xl p-4 flex flex-col items-center justify-center cursor-pointer transition-all" id="label-day" style="border-color: var(--hairline); background: var(--paper);">
+                    <input type="radio" name="shift" value="Өдрийн ээлж" class="sr-only" onclick="selectShift('day')">
+                    <span class="text-3xl mb-2">☀️</span>
+                    <span class="font-semibold text-sm" style="color: var(--ink);">Өдрийн ээлж</span>
+                    <span class="text-xs mt-1" style="color: var(--muted);">08:00 - 20:00</span>
+                </label>
+ 
+                <label class="border-2 rounded-xl p-4 flex flex-col items-center justify-center cursor-pointer transition-all" id="label-night" style="border-color: var(--hairline); background: var(--paper);">
+                    <input type="radio" name="shift" value="Шөнийн ээлж" class="sr-only" onclick="selectShift('night')">
+                    <span class="text-3xl mb-2">🌙</span>
+                    <span class="font-semibold text-sm" style="color: var(--ink);">Шөнийн ээлж</span>
+                    <span class="text-xs mt-1" style="color: var(--muted);">20:00 - 08:00</span>
+                </label>
+            </div>
+ 
+            <button onclick="goToStep3()" id="shift-next-btn" disabled class="w-full mt-4 btn-disabled font-medium rounded-lg text-sm px-5 py-3 text-center transition-all">Үргэлжлүүлэх</button>
+        </div>
+ 
+ 
+        <!-- АЛХАМ 3 -->
+        <div id="step-3" class="p-6 pt-2 space-y-4 hidden">
+            <div class="flex items-center justify-between">
+                <h2 class="font-display text-sm font-semibold" style="color: var(--navy-deep);">Өдрийн зааварчилгаа</h2>
+                <span id="instruction-date" class="font-mono text-[10px]" style="color: var(--muted);"></span>
+            </div>
+ 
+            <div id="instruction-box" class="h-60 overflow-y-auto rounded-lg p-4 text-sm leading-relaxed whitespace-pre-wrap border-l-4" style="background: var(--paper); border-color: var(--navy-deep); color: var(--ink);">
+                Ачааллаж байна...
+            </div>
+ 
+            <button onclick="goToStep4()" class="w-full btn-primary font-medium rounded-lg text-sm px-5 py-3 text-center transition-all">Уншиж танилцлаа, дараагийн алхам</button>
+        </div>
+ 
+ 
+        <!-- АЛХАМ 4 -->
+        <div id="step-4" class="p-6 pt-2 space-y-4 hidden">
+            <h2 class="font-display text-sm font-semibold" style="color: var(--navy-deep);">Эрүүл мэнд & Бэлэн байдлын тест</h2>
+            <div class="space-y-3 text-sm" id="survey-questions"></div>
+            <button onclick="goToStep5()" id="survey-next-btn" disabled class="w-full mt-2 btn-disabled font-medium rounded-lg text-sm px-5 py-3 text-center transition-all">Үргэлжлүүлэх</button>
+        </div>
+ 
+ 
+        <!-- АЛХАМ 5 -->
+        <div id="step-5" class="p-6 pt-2 space-y-4 hidden">
+            <h2 class="font-display text-sm font-semibold" style="color: var(--navy-deep);">Баталгаажуулалт</h2>
+ 
+            <div class="p-4 rounded-lg border-l-4 text-sm" style="background: var(--paper); border-color: var(--amber-deep);">
+                ХАБЭА зааварчилгаа бүрэн уншиж танилцаад ажилд гарахыг зөвшөөрсөн:
+                <div id="final-signature" class="mt-2 pb-1 font-semibold text-base" style="color: var(--navy-deep); border-bottom: 1px dashed var(--muted);"></div>
+                <div class="font-mono text-[10px] mt-1.5" style="color: var(--muted);">Бүртгэлийн дугаар: <span id="final-ref"></span></div>
+            </div>
+ 
+            <div>
+                <label class="block text-xs font-semibold uppercase mb-1" style="color: var(--muted);">ХАБЭА албанд гаргах хүсэлт (Нэмэлтээр)</label>
+                <textarea id="hse-request" rows="3" placeholder="Ж/нь: Хамгаалах хэрэгсэл, бээлий, гутал хувцас хэрэгтэй байна..." class="w-full p-2.5 rounded-lg text-sm border" style="background: var(--paper); border-color: var(--hairline);"></textarea>
+            </div>
+ 
+            <div class="flex items-start py-1">
+                <input id="final-agree" type="checkbox" class="w-5 h-5 rounded cursor-pointer mt-0.5" style="accent-color: var(--navy-deep);" onchange="toggleFinalBtn()">
+                <label for="final-agree" class="ml-2 text-xs font-medium cursor-pointer" style="color: var(--muted);">
+                    Би дээрх мэдээллийг үнэн зөв бөглөсөн бөгөөд аюулгүй ажиллагааг хангаж ажиллахаа баталж байна.
+                </label>
+            </div>
+ 
+            <button onclick="submitAllData()" id="final-submit-btn" disabled class="w-full btn-disabled font-medium rounded-lg text-sm px-5 py-3 text-center transition-all">Бүртгэлийг дуусгаж, Ажилд гарах</button>
+        </div>
+ 
+ 
+        <!-- АМЖИЛТТАЙ -->
+        <div id="success-screen" class="p-8 text-center hidden">
+            <div class="mx-auto mb-4 flex items-center justify-center">
+                <div class="seal-ring rounded-full flex flex-col items-center justify-center" style="width: 112px; height: 112px; border: 3px solid var(--navy-deep); transform: rotate(-9deg); color: var(--navy-deep);">
+                    <span style="font-size: 20px; line-height:1;">✓</span>
+                    <span class="font-display font-bold" style="font-size: 10px; letter-spacing: 0.05em; line-height: 1.15; margin-top:3px;">ЗӨВШӨӨРӨГДСӨН</span>
+                </div>
+            </div>
+            <h2 class="font-display text-lg font-bold mb-1" style="color: var(--navy-deep);">Ажилд гарах зөвшөөрөл олгогдлоо</h2>
+            <p class="text-sm mb-1" style="color: var(--muted);">ХАБЭА-н зааварчилгаа болон эрүүл мэндийн бүртгэл амжилттай хадгалагдлаа.</p>
+            <div class="font-mono text-[10px] mb-4" style="color: var(--muted);">Дугаар: <span id="res-ref"></span> · <span id="res-time"></span></div>
+ 
+            <div id="flag-warning" class="hidden text-xs rounded-lg p-3 mb-4 text-left border" style="background: var(--red-bg); color: var(--red); border-color: #E9C6C3;">
+                ⚠️ Таны хариултаас үзэхэд ХАБЭА ажилтантай нэмэлтээр ярилцах шаардлагатай байж болзошгүй. Ахлах ажилтандаа мэдэгдэнэ үү.
+            </div>
+ 
+            <div class="p-3 rounded-lg text-xs text-left space-y-1 mb-6" style="background: var(--paper); color: var(--muted);">
+                <p>• Ээлж: <span id="res-shift" class="font-semibold" style="color: var(--ink);"></span></p>
+                <p>• Хүсэлт: <span id="res-request" class="font-semibold" style="color: var(--ink);"></span></p>
+            </div>
+ 
+            <button onclick="location.reload()" class="w-full font-semibold rounded-lg text-sm px-5 py-3 transition-all border" style="border-color: var(--navy-deep); color: var(--navy-deep);">Дараагийн ажилтан нэвтрэх</button>
+        </div>
+ 
+        </div> <!-- /employee-wizard -->
+ 
+ 
+        <!-- ============ АДМИН ПАНЕЛ ============ -->
+        <div id="admin-panel" class="hidden p-5 space-y-5 max-h-[80vh] overflow-y-auto">
+ 
+            <div>
+                <label class="block text-xs font-semibold uppercase mb-1" style="color: var(--muted);">Огноо</label>
+                <input id="admin-date" type="date" class="w-full p-2.5 rounded-lg text-sm border" style="background: var(--paper); border-color: var(--hairline);">
+            </div>
+ 
+            <div class="rounded-lg p-4 border" style="border-color: var(--hairline);">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-display text-xs font-semibold" style="color: var(--navy-deep);">⚠ Шинэ мэдэгдэл</h3>
+                    <span id="notif-count" class="font-mono text-[10px]" style="color: var(--muted);"></span>
+                </div>
+                <div id="admin-notifications" class="space-y-2"></div>
+            </div>
+ 
+            <div class="rounded-lg p-4 border" style="border-color: var(--hairline);">
+                <h3 class="font-display text-xs font-semibold mb-2" style="color: var(--navy-deep);">Тухайн өдрийн зааварчилгаа</h3>
+                <textarea id="admin-instruction" rows="6" class="w-full p-2.5 rounded-lg text-sm border" style="background: var(--paper); border-color: var(--hairline);"></textarea>
+                <button onclick="saveInstruction()" class="mt-2 w-full btn-primary text-sm font-semibold rounded-lg py-2">Зааварчилгаа хадгалах</button>
+                <p id="admin-instruction-msg" class="text-xs mt-1"></p>
+            </div>
+ 
+            <div class="rounded-lg p-4 border" style="border-color: var(--hairline);">
+                <h3 class="font-display text-xs font-semibold mb-2" style="color: var(--navy-deep);">Компани / Албан тушаал / Ажилтан жагсаалт</h3>
+                <div class="grid grid-cols-3 gap-2 text-xs mb-1">
+                    <div>
+                        <div class="font-semibold mb-1" style="color: var(--muted);">Компани</div>
+                        <div id="list-company" class="space-y-1"></div>
+                        <div class="flex gap-1 mt-1">
+                            <input id="new-company" class="flex-1 p-1.5 border rounded text-xs" style="border-color: var(--hairline);" placeholder="Нэмэх">
+                            <button onclick="addToList('companies','new-company')" class="rounded px-2 text-xs text-white" style="background: var(--amber-deep);">+</button>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="font-semibold mb-1" style="color: var(--muted);">Албан тушаал</div>
+                        <div id="list-position" class="space-y-1"></div>
+                        <div class="flex gap-1 mt-1">
+                            <input id="new-position" class="flex-1 p-1.5 border rounded text-xs" style="border-color: var(--hairline);" placeholder="Нэмэх">
+                            <button onclick="addToList('positions','new-position')" class="rounded px-2 text-xs text-white" style="background: var(--amber-deep);">+</button>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="font-semibold mb-1" style="color: var(--muted);">Ажилтан</div>
+                        <div id="list-employee" class="space-y-1"></div>
+                        <div class="flex gap-1 mt-1">
+                            <input id="new-employee" class="flex-1 p-1.5 border rounded text-xs" style="border-color: var(--hairline);" placeholder="Нэмэх">
+                            <button onclick="addToList('employees','new-employee')" class="rounded px-2 text-xs text-white" style="background: var(--amber-deep);">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+ 
+            <div class="rounded-lg p-4 border" style="border-color: var(--hairline);">
+                <h3 class="font-display text-xs font-semibold mb-2" style="color: var(--navy-deep);">Тухайн өдрийн бүртгэлүүд <span id="admin-count" class="font-normal normal-case" style="color: var(--muted);"></span></h3>
+                <div id="admin-records" class="space-y-2 text-xs"></div>
+            </div>
+ 
+        </div>
+ 
+        <div class="text-center text-[10px] py-3 border-t" style="color: var(--muted); border-color: var(--hairline);">
+            Албан ёсны дотоод бүртгэлийн систем · Зөвшөөрөлгүйгээр хуулбарлахыг хориглоно
+        </div>
+ 
+    </div>
+ 
+    <script>
+        const DEFAULT_INSTRUCTION = `⚠️ ЕРӨНХИЙ ДҮРЭМ ЖУРАМ:
+1. Ажлын талбарт орохоос өмнө Хувийн Хамгаалах Хэрэгслийг (ХХХ) бүрэн, зөв өмссөн байна.
+2. Согтууруулах ундаа, мансууруулах бодис хэрэглэсэн үедээ ажлын байранд нэвтрэхийг ЧАНД ХОРИГЛОНО.
+3. Өөрийн хариуцсан техник, тоног төхөөрөмжийн бүрэн бүтэн байдлыг хөдөлгөөн эхлэхээс өмнө заавал шалгана.
+4. Гэнэтийн осол, аюултай нөхцөл байдал илэрвэл ажлыг шууд зогсоож, ХАБЭА-н ажилтанд яаралтай мэдээлнэ.
+5. Ажлын байрны ойр орчимд цэвэр цэгцтэй байдлыг чанд сахиж ажиллана уу.`;
+ 
+        const DEFAULT_CONFIG = {
+            companies: ["Арж Капитал ХК", "Норовын Бригад", "Бат-эрдэнэ Бригад"],
+            positions: ["Хүнд механизмын оператор", "Инженер", "Цахилгаанчин", "Туслах ажилтан"],
+            employees: ["Хурц", "Батмөнх", "Хүрэлчулуун", "Өгөдэй"],
+        };
+ 
+        const QUESTIONS = [
+            { id: "q1", text: "Урд өдөр нь архи уусан уу?", riskyAnswer: "Тийм" },
+            { id: "q2", text: "Одоо ямар нэг согтолт байгаа юу?", riskyAnswer: "Тийм" },
+            { id: "q3", text: "Хангалттай амарч унтаж чадсан уу?", riskyAnswer: "Үгүй" },
+            { id: "q4", text: "Өнөөдөр биеийн байдал зүгээр үү?", riskyAnswer: "Үгүй" },
+            { id: "q5", text: "Ажилд гарахад бэлэн үү?", riskyAnswer: "Үгүй" },
+        ];
+ 
+        function todayStr() { return new Date().toISOString().slice(0, 10); }
+        function genRef() {
+            const d = new Date();
+            const ymd = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+            const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+            return `ХАБЭА-${ymd}-${rand}`;
+        }
+ 
+        let appData = { company: '', position: '', name: '', shift: '', answers: {}, requestText: '', ref: '' };
+        let config = DEFAULT_CONFIG;
+ 
+        async function storageGet(key, shared) {
+            try { const res = await window.storage.get(key, shared); return res ? JSON.parse(res.value) : null; }
+            catch { return null; }
+        }
+        async function storageSet(key, value, shared) {
+            try { await window.storage.set(key, JSON.stringify(value), shared); return true; }
+            catch { return false; }
+        }
+ 
+        function renderProgress(step) {
+            const total = 5;
+            const track = document.getElementById('progress-track');
+            let html = '';
+            for (let i = 1; i <= total; i++) {
+                const state = i < step ? 'done' : i === step ? 'current' : 'todo';
+                const circleStyle = state === 'done'
+                    ? `background: var(--amber); color: var(--navy-deep); border-color: var(--amber);`
+                    : state === 'current'
+                    ? `background: var(--navy-deep); color: #fff; border-color: var(--navy-deep);`
+                    : `background: #fff; color: var(--muted); border-color: var(--hairline);`;
+                html += `<div class="w-6 h-6 rounded-full border-2 flex items-center justify-center text-[10px] font-bold" style="${circleStyle}">${i}</div>`;
+                if (i < total) {
+                    const lineColor = i < step ? 'var(--amber)' : 'var(--hairline)';
+                    html += `<div class="flex-1 h-0.5" style="background: ${lineColor};"></div>`;
+                }
+            }
+            track.innerHTML = html;
+        }
+ 
+        async function init() {
+            const cfg = await storageGet("config", true);
+            config = cfg || DEFAULT_CONFIG;
+            populateSelects();
+            buildSurveyQuestions();
+            renderProgress(1);
+ 
+            const instr = await storageGet(`instruction:${todayStr()}`, true);
+            document.getElementById("instruction-box").innerText = instr?.text || DEFAULT_INSTRUCTION;
+            document.getElementById("instruction-date").innerText = todayStr();
+ 
+            const last = await storageGet("last-login", false);
+            if (last) {
+                if (last.company) document.getElementById("company").value = last.company;
+                if (last.position) document.getElementById("position").value = last.position;
+                if (last.name) document.getElementById("emp-name").value = last.name;
+            }
+ 
+            document.getElementById("admin-date").value = todayStr();
+        }
+ 
+        function fillSelect(selectEl, items, placeholder) {
+            selectEl.innerHTML = `<option value="">-- ${placeholder} --</option>` + items.map(i => `<option value="${i}">${i}</option>`).join("");
+        }
+        function populateSelects() {
+            fillSelect(document.getElementById("company"), config.companies, "Сонгох");
+            fillSelect(document.getElementById("position"), config.positions, "Сонгох");
+            fillSelect(document.getElementById("emp-name"), config.employees, "Сонгох");
+        }
+ 
+        function buildSurveyQuestions() {
+            const container = document.getElementById("survey-questions");
+            container.innerHTML = QUESTIONS.map((q, i) => `
+                <div class="p-3 rounded-lg border flex justify-between items-center" style="background: var(--paper); border-color: var(--hairline);">
+                    <span class="font-medium" style="color: var(--ink);">${i + 1}. ${q.text}</span>
+                    <div class="inline-flex rounded-md shadow-sm">
+                        <button onclick="setAnswer('${q.id}', 'Тийм', this)" class="px-3 py-1 text-xs border rounded-l-md bg-white font-semibold" style="border-color: var(--hairline); color: var(--ink);">Тийм</button>
+                        <button onclick="setAnswer('${q.id}', 'Үгүй', this)" class="px-3 py-1 text-xs border-y border-r rounded-r-md bg-white font-semibold" style="border-color: var(--hairline); color: var(--ink);">Үгүй</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+ 
+        const indicatorText = { 1: "Нэвтрэх", 2: "Ээлж сонгох", 3: "ХАБЭА Зааварчилгаа", 4: "Эрүүл мэндийн асуулга", 5: "Баталгаажуулалт" };
+        function setStepIndicator(n) {
+            document.getElementById('step-indicator').innerText = `Алхам ${n} / 5 · ${indicatorText[n]}`;
+            renderProgress(n);
+        }
+ 
+        function goToStep2() {
+            const comp = document.getElementById('company').value;
+            const pos = document.getElementById('position').value;
+            const name = document.getElementById('emp-name').value;
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            if (!comp || !pos || !name || !user || !pass) { alert('Бүх талбарыг гүйцэд бөглөнө үү!'); return; }
+            appData.company = comp; appData.position = pos; appData.name = name;
+            storageSet("last-login", { company: comp, position: pos, name }, false);
+            document.getElementById('step-1').classList.add('hidden');
+            document.getElementById('step-2').classList.remove('hidden');
+            setStepIndicator(2);
+        }
+ 
+        function selectShift(type) {
+            const dayLabel = document.getElementById('label-day');
+            const nightLabel = document.getElementById('label-night');
+            const nextBtn = document.getElementById('shift-next-btn');
+            const activeStyle = 'border-color: var(--amber-deep); background: #FDF3E1;';
+            const inactiveStyle = 'border-color: var(--hairline); background: var(--paper);';
+            if (type === 'day') {
+                appData.shift = 'Өдрийн ээлж';
+                dayLabel.setAttribute('style', activeStyle);
+                nightLabel.setAttribute('style', inactiveStyle);
+            } else {
+                appData.shift = 'Шөнийн ээлж';
+                nightLabel.setAttribute('style', activeStyle);
+                dayLabel.setAttribute('style', inactiveStyle);
+            }
+            nextBtn.disabled = false;
+            nextBtn.className = "w-full mt-4 btn-primary font-medium rounded-lg text-sm px-5 py-3 text-center transition-all";
+        }
+ 
+        function goToStep3() {
+            document.getElementById('step-2').classList.add('hidden');
+            document.getElementById('step-3').classList.remove('hidden');
+            setStepIndicator(3);
+        }
+        function goToStep4() {
+            document.getElementById('step-3').classList.add('hidden');
+            document.getElementById('step-4').classList.remove('hidden');
+            setStepIndicator(4);
+        }
+ 
+        function setAnswer(questionId, val, btnElement) {
+            appData.answers[questionId] = val;
+            const q = QUESTIONS.find(q => q.id === questionId);
+            const isRisky = val === q.riskyAnswer;
+            const parent = btnElement.parentElement;
+            const buttons = parent.querySelectorAll('button');
+            buttons.forEach(b => { b.className = "px-3 py-1 text-xs border font-semibold bg-white"; b.style.borderColor = 'var(--hairline)'; b.style.color = 'var(--ink)'; });
+            const isFirst = btnElement === buttons[0];
+            btnElement.className = `px-3 py-1 text-xs border font-semibold ${isFirst ? 'rounded-l-md' : 'rounded-r-md'}`;
+            if (isRisky) { btnElement.style.background = 'var(--red)'; btnElement.style.color = '#fff'; btnElement.style.borderColor = 'var(--red)'; }
+            else { btnElement.style.background = 'var(--navy-deep)'; btnElement.style.color = '#fff'; btnElement.style.borderColor = 'var(--navy-deep)'; }
+ 
+            const answered = QUESTIONS.every(q => appData.answers[q.id]);
+            if (answered) {
+                const surveyBtn = document.getElementById('survey-next-btn');
+                surveyBtn.disabled = false;
+                surveyBtn.className = "w-full mt-2 btn-primary font-medium rounded-lg text-sm px-5 py-3 text-center transition-all";
+            }
+        }
+ 
+        function goToStep5() {
+            document.getElementById('step-4').classList.add('hidden');
+            document.getElementById('step-5').classList.remove('hidden');
+            setStepIndicator(5);
+            appData.ref = genRef();
+            document.getElementById('final-signature').innerText = `${appData.position}, ${appData.name}`;
+            document.getElementById('final-ref').innerText = appData.ref;
+        }
+ 
+        function toggleFinalBtn() {
+            const chk = document.getElementById('final-agree');
+            const submitBtn = document.getElementById('final-submit-btn');
+            if (chk.checked) { submitBtn.disabled = false; submitBtn.className = "w-full font-medium rounded-lg text-sm px-5 py-3 text-center transition-all"; submitBtn.style.background = 'var(--amber-deep)'; submitBtn.style.color = '#fff'; }
+            else { submitBtn.disabled = true; submitBtn.className = "w-full btn-disabled font-medium rounded-lg text-sm px-5 py-3 text-center transition-all"; submitBtn.style.background = ''; }
+        }
+ 
+        function isFlagged() { return QUESTIONS.some(q => appData.answers[q.id] === q.riskyAnswer); }
+ 
+        // Per-question fallback advisory line (used if the AI call fails or is unavailable)
+        function fallbackLine(q, r) {
+            const templates = {
+                q1: `${r.position} ${r.name} өчигдөр архи уусан байж болзошгүй байна. Согтолтыг шалгана уу.`,
+                q2: `${r.position} ${r.name} одоо согтолттой байж болзошгүй байна. Яаралтай шалгаж, шаардлагатай бол ажилд гаргахгүй байхыг зөвлөж байна.`,
+                q3: `${r.position} ${r.name} нойр дутуу, хангалттай амраагүй байж болзошгүй байна. Түүнд зөвлөгөө өгөх, эсвэл ажлын байрыг түр сольж өгнө үү.`,
+                q4: `${r.position} ${r.name} өнөөдөр биеийн байдал муу байна гэж мэдээлсэн. Эрүүл мэндийн үзлэгт хамруулахыг зөвлөж байна.`,
+                q5: `${r.position} ${r.name} ажилд гарахад бэлэн биш гэдгээ илэрхийлсэн байна. Түүнтэй ярилцаж шалтгааныг тодруулна уу.`,
+            };
+            return templates[q.id] || `${r.position} ${r.name}-д анхаарал шаардлагатай хариулт бүртгэгдлээ.`;
+        }
+ 
+        function buildFallbackMessage(record) {
+            const flaggedQs = QUESTIONS.filter(q => record.answers[q.id] === q.riskyAnswer);
+            return flaggedQs.map(q => fallbackLine(q, record)).join(' ');
+        }
+ 
+        // Ask Claude to phrase a short, specific, actionable notification for the safety officer.
+        // Falls back to a deterministic template message if the call fails for any reason.
+        async function generateSmartMessage(record) {
+            const flaggedQs = QUESTIONS.filter(q => record.answers[q.id] === q.riskyAnswer);
+            if (flaggedQs.length === 0) return null;
+            const fallback = buildFallbackMessage(record);
+            try {
+                const prompt = `Чи бол уурхай/аж ахуйн нэгжийн ХАБЭА (хөдөлмөрийн аюулгүй байдал, эрүүл ахуй) албаны туслах систем. Ажилтан өдрийн ажилд орохын өмнөх эрүүл мэнд, бэлэн байдлын асуулгад доорх эрсдэлтэй хариултуудыг өгсөн байна. ХАБЭА ажилтанд шууд харуулах, 1-2 өгүүлбэрээс бүрдэх, тодорхой бөгөөд ажилтны нэр/албан тушаалыг дурдсан, ямар арга хэмжээ авахыг зөвлөсөн богино мэдэгдэл бич. Зөвхөн монгол хэлээр, зөвхөн мэдэгдлийн текстийг буц (өөр юу ч бичиж болохгүй).
+ 
+Ажилтан: ${record.position} ${record.name} (${record.company})
+Эрсдэлтэй хариултууд: ${flaggedQs.map(q => `"${q.text}" -> ${record.answers[q.id]}`).join('; ')}`;
+ 
+                const response = await fetch("https://api.anthropic.com/v1/messages", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        model: "claude-sonnet-4-6",
+                        max_tokens: 200,
+                        messages: [{ role: "user", content: prompt }],
+                    }),
+                });
+                const data = await response.json();
+                const text = (data.content || []).map(c => c.text || "").join("").trim();
+                return text || fallback;
+            } catch {
+                return fallback;
+            }
+        }
+ 
+        async function pushNotification(record, message) {
+            const dateKey = `notifications:${todayStr()}`;
+            const list = (await storageGet(dateKey, true)) || [];
+            list.push({
+                ref: record.ref, name: record.name, position: record.position, company: record.company,
+                message, time: new Date().toISOString(), seen: false,
+            });
+            await storageSet(dateKey, list, true);
+            refreshBadge();
+        }
+ 
+        async function refreshBadge() {
+            const list = (await storageGet(`notifications:${todayStr()}`, true)) || [];
+            const unseen = list.filter(n => !n.seen).length;
+            const badge = document.getElementById('admin-badge');
+            if (unseen > 0) {
+                badge.innerText = unseen > 9 ? '9+' : unseen;
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+            } else {
+                badge.classList.add('hidden');
+                badge.classList.remove('flex');
+            }
+        }
+ 
+        async function submitAllData() {
+            appData.requestText = document.getElementById('hse-request').value;
+            const flagged = isFlagged();
+            const record = {
+                id: appData.ref, ref: appData.ref, company: appData.company, position: appData.position, name: appData.name,
+                shift: appData.shift, answers: appData.answers, requestText: appData.requestText, flagged, time: new Date().toISOString(),
+            };
+            const dateKey = `checkins:${todayStr()}`;
+            const existing = (await storageGet(dateKey, true)) || [];
+            existing.push(record);
+            await storageSet(dateKey, existing, true);
+ 
+            if (flagged) {
+                const message = await generateSmartMessage(record);
+                await pushNotification(record, message);
+            }
+ 
+            document.getElementById('step-5').classList.add('hidden');
+            document.getElementById('success-screen').classList.remove('hidden');
+            document.getElementById('step-indicator').innerText = "Амжилттай дуусгалаа";
+            renderProgress(6);
+ 
+            document.getElementById('res-shift').innerText = appData.shift;
+            document.getElementById('res-request').innerText = appData.requestText ? appData.requestText : 'Байхгүй';
+            document.getElementById('res-ref').innerText = appData.ref;
+            document.getElementById('res-time').innerText = new Date(record.time).toLocaleString('mn-MN');
+            document.getElementById('flag-warning').classList.toggle('hidden', !record.flagged);
+        }
+ 
+        function toggleAdmin() {
+            const isAdmin = document.getElementById('admin-panel').classList.contains('hidden');
+            document.getElementById('admin-panel').classList.toggle('hidden', !isAdmin);
+            document.getElementById('employee-wizard').classList.toggle('hidden', isAdmin);
+            document.getElementById('progress-track').classList.toggle('hidden', isAdmin);
+            document.getElementById('admin-toggle').innerText = isAdmin ? "Ажилтан" : "Админ";
+            document.getElementById('step-indicator').innerText = isAdmin ? "Админ самбар" : "Алхам 1 / 5 · Нэвтрэх";
+            if (isAdmin) loadAdminForDate();
+        }
+ 
+        async function loadAdminForDate() {
+            const date = document.getElementById('admin-date').value || todayStr();
+            const instr = await storageGet(`instruction:${date}`, true);
+            document.getElementById('admin-instruction').value = instr?.text || (date === todayStr() ? DEFAULT_INSTRUCTION : "");
+            renderLists();
+            const records = (await storageGet(`checkins:${date}`, true)) || [];
+            document.getElementById('admin-count').innerText = `(${records.length})`;
+            const box = document.getElementById('admin-records');
+            if (records.length === 0) {
+                box.innerHTML = `<div style="color: var(--muted);">Энэ өдөр бүртгэл алга.</div>`;
+            } else {
+                box.innerHTML = records.map(r => `
+                    <div class="rounded-lg p-2.5 border" style="${r.flagged ? 'background: var(--red-bg); border-color: #E9C6C3;' : `background: var(--paper); border-color: var(--hairline);`}">
+                        <div class="flex justify-between font-semibold">
+                            <span>${r.name} · ${r.position}</span>
+                            <span class="font-normal" style="color: var(--muted);">${new Date(r.time).toLocaleTimeString('mn-MN', {hour:'2-digit',minute:'2-digit'})}</span>
+                        </div>
+                        <div style="color: var(--muted);">${r.company} · ${r.shift}</div>
+                        <div class="font-mono text-[10px] mt-0.5" style="color: var(--muted);">№ ${r.ref || '-'}</div>
+                        ${r.requestText ? `<div class="mt-1 italic" style="color: var(--ink);">Хүсэлт: ${r.requestText}</div>` : ''}
+                        ${r.flagged ? `<div class="mt-1 font-semibold" style="color: var(--red);">⚠️ Анхаарал шаардлагатай хариулт өгсөн</div>` : ''}
+                    </div>
+                `).join("");
+            }
+        }
+ 
+        function renderLists() {
+            const map = { companies: "list-company", positions: "list-position", employees: "list-employee" };
+            for (const [key, elId] of Object.entries(map)) {
+                document.getElementById(elId).innerHTML = (config[key] || []).map((item, idx) => `
+                    <div class="flex justify-between items-center rounded px-1.5 py-0.5" style="background: var(--paper);">
+                        <span>${item}</span>
+                        <button onclick="removeFromList('${key}', ${idx})" class="font-bold" style="color: var(--red);">×</button>
+                    </div>
+                `).join("");
+            }
+        }
+ 
+        async function addToList(key, inputId) {
+            const input = document.getElementById(inputId);
+            const val = input.value.trim();
+            if (!val) return;
+            config[key] = [...(config[key] || []), val];
+            await storageSet("config", config, true);
+            input.value = "";
+            renderLists();
+            populateSelects();
+        }
+        async function removeFromList(key, idx) {
+            config[key].splice(idx, 1);
+            await storageSet("config", config, true);
+            renderLists();
+            populateSelects();
+        }
+ 
+        async function saveInstruction() {
+            const date = document.getElementById('admin-date').value || todayStr();
+            const text = document.getElementById('admin-instruction').value.trim();
+            const msg = document.getElementById('admin-instruction-msg');
+            if (!text) { msg.innerText = "Текст хоосон байна."; msg.style.color = 'var(--red)'; return; }
+            const ok = await storageSet(`instruction:${date}`, { text }, true);
+            msg.innerText = ok ? "Хадгаллаа." : "Алдаа гарлаа.";
+            msg.style.color = ok ? 'var(--green)' : 'var(--red)';
+            if (date === todayStr()) document.getElementById("instruction-box").innerText = text;
+        }
+ 
+        document.getElementById('admin-date').addEventListener('change', loadAdminForDate);
+ 
+        init();
+    </script>
+</body>
+</html>
+ 
